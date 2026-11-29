@@ -185,10 +185,7 @@
                   </textClass>
                 </xsl:if>
               </profileDesc>
-              <revisionDesc>
-                <change when="{format-date(current-date(), '[Y0001]-[M01]-[D01]')}">Transformed into DraCor TEI</change>
-                <xsl:copy-of select="$src//tei:revisionDesc/tei:change"/>
-              </revisionDesc>
+              <xsl:copy-of select="$src//tei:revisionDesc"/>
             </teiHeader>
             <xsl:apply-templates select="$src//tei:text" mode="text">
               <xsl:with-param name="particDesc" select="tei:particDesc"

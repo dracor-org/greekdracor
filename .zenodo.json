@@ -1,0 +1,66 @@
+{
+  "title": "Greek Drama Corpus (GreekDraCor)",
+  "upload_type": "dataset",
+  "description": "<p>This corpus provides 46 Greek plays by Aeschylus, Sophocles, Euripides, Aristophanes, and Menander in TEI P5 format. 45 plays were adapted from the Perseus Digital Library; Menander’s comedy “Dyskolos” was derived from Wikisource.</p><p>Explore the corpus in the DraCor front-end: <a href=\"https://dracor.org/greek/\">https://dracor.org/greek/</a>.</p>",
+  "creators": [
+    {
+      "name": "Beine, Julia Jennifer",
+      "orcid": "0000-0001-8979-8706",
+      "affiliation": "University of Würzburg"
+    },
+    {
+      "name": "Fischer, Frank",
+      "orcid": "0000-0003-2419-6629",
+      "affiliation": "Freie Universität Berlin"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Milling, Carsten",
+      "orcid": "0000-0003-0553-7512",
+      "affiliation": "University of Potsdam",
+      "type": "ProjectMember"
+    }
+
+  ],
+  "access_right": "open",
+  "license": "cc-by-sa-4.0",
+  "notes": "CC-BY-SA-4.0 applies to all files except for Menander’s “Dyskolos” which is licensed under CC-BY-SA 3.0.",
+  "keywords": [
+    "Aeschylus",
+    "Sophocles",
+    "Euripides", 
+    "Aristophanes",
+    "Menander",
+    "play",
+    "tragedy",
+    "comedy",
+    "Satyr play",
+    "classical drama",
+    "Digital Classics",
+    "Text Encoding Initiative",
+    "TEI",
+    "DraCor",
+    "Programmable Corpora",
+    "drama",
+    "Computational Literary Studies"
+  ],
+  "language": "grc",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/dracor-org/greekdracor",
+      "relation": "isSupplementTo",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://dracor.org/greek",
+      "relation": "isSourceOf",
+      "resource_type": "dataset"
+    }
+  ],
+  "communities": [
+    {
+      "identifier": "dracor"
+    }
+  ]
+}

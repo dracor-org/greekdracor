@@ -37,6 +37,8 @@ Plays not derived from Perseus (currently `tei/menander-dyskolos.xml`, sourced f
 | `perseus2dracor.sh` | Wrapper that runs the full transformation from `index.xml` into `tei/` |
 | `tei/` | Generated (and version-controlled) DraCor TEI files |
 | `load.sh` | PUTs `tei/*.xml` into a local DraCor REST API |
+| `CITATION.cff`, `.zenodo.json` | Citation and Zenodo metadata; version and release date are set by the release workflow |
+| `.github/workflows/release.yml` | Manually triggered release workflow (`dracor-release-action`); see README |
 
 ## Validation
 

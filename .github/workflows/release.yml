@@ -1,0 +1,65 @@
+name: Release
+
+# Prepares a new release of the corpus: determines the version, checks
+# corpus.xml and CITATION.cff, updates version and release date, commits to
+# main and creates a draft release. See the job summary for how to complete
+# the release, and the README for the overall procedure.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (leave empty to determine automatically)"
+        required: false
+      bump:
+        description: "Version part to increment"
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+      concept-doi:
+        description: "Concept DOI from Zenodo (for the first stable release)"
+        required: false
+      license:
+        description: "Licence to add where it is missing"
+        type: choice
+        options: [none, CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, CC-BY-NC-4.0, CC-BY-NC-SA-4.0]
+        default: none
+      dry-run:
+        description: "Only check and show the planned changes"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    name: Prepare release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate against TEI-All schema
+        uses: dracor-org/dracor-validate-action@1d11bafd619aa2fc7995c0c15622cead1dc5879d # v3.1.1
+        with:
+          files: tei/*.xml
+
+      - name: Validate against DraCor schema
+        uses: dracor-org/dracor-validate-action@1d11bafd619aa2fc7995c0c15622cead1dc5879d # v3.1.1
+        with:
+          files: tei/*.xml
+          schema: dracor
+          unique-ids: tei/*.xml
+          warn-only: yes
+
+      - name: Prepare release
+        uses: dracor-org/dracor-release-action@67e4b48bd8c8a72a29a8e80cf37f0b6f519ae2bd # 1.2.0
+        with:
+          version: ${{ inputs.version }}
+          bump: ${{ inputs.bump }}
+          concept-doi: ${{ inputs.concept-doi }}
+          license: ${{ inputs.license }}
+          dry-run: ${{ inputs.dry-run }}

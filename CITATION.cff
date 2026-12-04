@@ -2,6 +2,7 @@ cff-version: 1.2.0
 title: >-
   Greek Drama Corpus (GreekDraCor):
   46 Greek plays by Aeschylus, Sophocles, Euripides, Aristophanes, and Menander 
+message: 'If you use this corpus, please cite it as below.'
 type: dataset
 authors:
   - given-names: Julia Jennifer
@@ -18,8 +19,8 @@ repository-code: 'https://github.com/dracor-org/greekdracor'
 url: 'https://dracor.org/greek'
 abstract: >-
   This corpus provides 46 ancient Greek plays in TEI P5 format.
-  45 plays were adapted from the Perseus Digital Library; 
-  Menander’s comedy “Dyskolos” was derived from Wikisource.
+  45 plays were adapted from the Perseus Digital Library, licensed under CC BY-SA 4.0; 
+  Menander’s comedy “Dyskolos” was derived from Wikisource, licensed under CC BY-SA 3.0.
   Explore the corpus in the DraCor front-end:
   https://dracor.org/greek
 keywords:
@@ -28,14 +29,18 @@ keywords:
   - Euripides
   - Aristophanes
   - Menander
+  - drama
   - play
   - tragedy
   - comedy
   - Satyr play
   - classical drama
-  - Digital Classics
   - Text Encoding Initiative
   - TEI
+  - DraCor
+  - Programmable Corpora
+  - Computational Literary Studies
+  - Digital Classics
 license:
-  - CC BY-SA 4.0
-  - CC BY-SA 3.0
+  - CC-BY-SA-4.0
+  - CC-BY-SA-3.0

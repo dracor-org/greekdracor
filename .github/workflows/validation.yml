@@ -6,10 +6,12 @@ on:
     branches: [main]
     paths:
       - "tei/*.xml"
+      - "corpus.xml"
   push:
     branches: [main]
     paths:
       - "tei/*.xml"
+      - "corpus.xml"
 
 permissions:
   contents: read
@@ -35,26 +37,53 @@ jobs:
         with:
           files: |
             tei/*.xml
+            corpus.xml
           exclude_submodules: true
 
-      - name: Get changed files
+      - name: Get all files when run manually
         id: all-tei-files
         if: github.event_name == 'workflow_dispatch'
-        run: echo 'files=tei/*.xml' >> $GITHUB_OUTPUT
-
-      - name: Validate against TEI-All schema
-        uses: dracor-org/dracor-validate-action@1d11bafd619aa2fc7995c0c15622cead1dc5879d # 3.1.1
-        with:
-          files: |
-            ${{ steps.changed-tei-files.outputs.all_changed_files }}
-            ${{ steps.all-tei-files.outputs.files }}
+        run: echo 'files=corpus.xml tei/*.xml' >> "$GITHUB_OUTPUT"
 
       - name: Validate against DraCor schema
-        uses: dracor-org/dracor-validate-action@1d11bafd619aa2fc7995c0c15622cead1dc5879d # 3.1.1
+        uses: dracor-org/dracor-validate-action@01552bfc756c1139ecc31b9d299bf44686e1cb9c # 3.2.0
         with:
           files: |
             ${{ steps.changed-tei-files.outputs.all_changed_files }}
             ${{ steps.all-tei-files.outputs.files }}
           schema: dracor
           unique-ids: tei/*.xml
-          warn-only: yes
+
+      # A manual run validates all files, so it remembers a successful
+      # validation in the Actions cache. release.yml then skips validating the
+      # same files again. release.yml and validation.yml must use the same
+      # key; increase vN when the validation options change.
+      - name: Compute validation key
+        id: tei
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          sha=$(grep -E -o -m1 'dracor-validate-action@[0-9a-f]{40}' .github/workflows/validation.yml | cut -d@ -f2)
+          test -n "$sha" || { echo "::error::dracor-validate-action SHA not found"; exit 1; }
+          # hashFiles only covers the contents, so add the file names
+          names=$(printf '%s\n' tei/*.xml | sha256sum | cut -c1-16)
+          echo "key=tei-valid-v2-$sha-$names-${{ hashFiles('tei/*.xml', 'corpus.xml') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Check for previous validation
+        id: validated
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.tei.outputs.key }}
+          path: ${{ runner.temp }}/tei-validated
+          lookup-only: true
+
+      - name: Remember successful validation
+        if: github.event_name == 'workflow_dispatch' && steps.validated.outputs.cache-hit != 'true'
+        run: touch "$RUNNER_TEMP/tei-validated"
+
+      - name: Save validation marker
+        if: github.event_name == 'workflow_dispatch' && steps.validated.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.tei.outputs.key }}
+          path: ${{ runner.temp }}/tei-validated

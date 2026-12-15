@@ -57,7 +57,9 @@ validates the TEI files, determines the version, checks
 [.zenodo.json](.zenodo.json) for consistency, sets the version and release
 date in CITATION.cff and .zenodo.json, commits to `main` and creates a draft
 release. The job summary explains how to complete the release. Run it with
-*dry-run* first to see what would happen.
+*dry-run* first to see what would happen. Validation is skipped if the same
+TEI files have already been validated by an earlier release run or a manual
+run of the Validate TEI documents workflow.
 
 Versions follow [SemVer](https://semver.org) without a `v` prefix. By default
 each release increments the minor version (1.1.0, 1.2.0, …). Choose a *bump*

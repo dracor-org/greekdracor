@@ -42,21 +42,54 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Validate against TEI-All schema
-        uses: dracor-org/dracor-validate-action@1d11bafd619aa2fc7995c0c15622cead1dc5879d # v3.1.1
+      # Validation only depends on the TEI files, corpus.xml and the version of
+      # dracor-validate-action, so a successful validation of all files is
+      # remembered in the Actions cache. release.yml and validation.yml must
+      # use the same key; increase vN when the validation options change.
+      - name: Compute validation key
+        id: tei
+        run: |
+          sha=$(grep -E -o -m1 'dracor-validate-action@[0-9a-f]{40}' .github/workflows/release.yml | cut -d@ -f2)
+          test -n "$sha" || { echo "::error::dracor-validate-action SHA not found"; exit 1; }
+          # hashFiles only covers the contents, so add the file names
+          names=$(printf '%s\n' tei/*.xml | sha256sum | cut -c1-16)
+          echo "key=tei-valid-v2-$sha-$names-${{ hashFiles('tei/*.xml', 'corpus.xml') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Check for previous validation
+        id: validated
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          files: tei/*.xml
+          key: ${{ steps.tei.outputs.key }}
+          path: ${{ runner.temp }}/tei-validated
+          lookup-only: true
+
+      - name: Skip validation
+        if: steps.validated.outputs.cache-hit == 'true'
+        run: echo "::notice::TEI files already validated (${{ steps.tei.outputs.key }}), skipping validation."
 
       - name: Validate against DraCor schema
-        uses: dracor-org/dracor-validate-action@1d11bafd619aa2fc7995c0c15622cead1dc5879d # v3.1.1
+        if: steps.validated.outputs.cache-hit != 'true'
+        uses: dracor-org/dracor-validate-action@01552bfc756c1139ecc31b9d299bf44686e1cb9c # 3.2.0
         with:
-          files: tei/*.xml
+          files: |
+            tei/*.xml
+            corpus.xml
           schema: dracor
           unique-ids: tei/*.xml
-          warn-only: yes
+
+      - name: Remember successful validation
+        if: steps.validated.outputs.cache-hit != 'true'
+        run: touch "$RUNNER_TEMP/tei-validated"
+
+      - name: Save validation marker
+        if: steps.validated.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.tei.outputs.key }}
+          path: ${{ runner.temp }}/tei-validated
 
       - name: Prepare release
-        uses: dracor-org/dracor-release-action@67e4b48bd8c8a72a29a8e80cf37f0b6f519ae2bd # 1.2.0
+        uses: dracor-org/dracor-release-action@1994b1ad099f02c6f77fbd1560e6147d10a43c3c # 1.3.0
         with:
           version: ${{ inputs.version }}
           bump: ${{ inputs.bump }}

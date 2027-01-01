@@ -89,7 +89,7 @@ jobs:
           path: ${{ runner.temp }}/tei-validated
 
       - name: Prepare release
-        uses: dracor-org/dracor-release-action@1994b1ad099f02c6f77fbd1560e6147d10a43c3c # 1.3.0
+        uses: dracor-org/dracor-release-action@59c6127b86dd3baf1a9a036cf5e1c88252e649ed # 1.3.1
         with:
           version: ${{ inputs.version }}
           bump: ${{ inputs.bump }}
